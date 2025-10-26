@@ -1,0 +1,58 @@
+# Docker Compose Production Configuration
+# Use this file for production deployments
+# Run with: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+version: '3.8'
+
+services:
+  postgres:
+    # Production database configuration
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-shodhacode}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Remove port exposure for security
+    ports: []
+    # Add production-specific volumes
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backups:/backups
+    # Add restart policy
+    restart: unless-stopped
+
+  backend:
+    # Production backend configuration
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    # Remove development volumes
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    # Add restart policy
+    restart: unless-stopped
+    # Add health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    # Production frontend configuration
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+    # Remove development volumes
+    volumes: []
+    # Add restart policy
+    restart: unless-stopped
+    # Add health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:
+    driver: local

@@ -1,0 +1,65 @@
+{
+  "name": "shodh-a-code",
+  "version": "1.0.0",
+  "description": "A full-stack online coding contest platform",
+  "private": true,
+  "scripts": {
+    "setup": "npm run setup:check && npm run setup:install",
+    "setup:check": "node scripts/check-requirements.js",
+    "setup:install": "npm run install:all",
+    "install:all": "npm run install:backend && npm run install:frontend",
+    "install:backend": "cd backend && npm install",
+    "install:frontend": "cd frontend && npm install",
+    "start": "npm run start:docker",
+    "start:docker": "docker-compose up -d",
+    "start:local": "npm run start:local:db && npm run start:local:backend & npm run start:local:frontend",
+    "start:local:db": "docker run --name shodhacode-postgres -e POSTGRES_PASSWORD=password -e POSTGRES_DB=shodhacode -p 5432:5432 -d postgres:15",
+    "start:local:backend": "cd backend && npm run start:dev",
+    "start:local:frontend": "cd frontend && npm run dev",
+    "stop": "docker-compose down",
+    "stop:local": "docker stop shodhacode-postgres",
+    "clean": "docker-compose down -v && docker system prune -f",
+    "clean:local": "docker stop shodhacode-postgres && docker rm shodhacode-postgres",
+    "logs": "docker-compose logs -f",
+    "logs:backend": "docker-compose logs -f backend",
+    "logs:frontend": "docker-compose logs -f frontend",
+    "logs:postgres": "docker-compose logs -f postgres",
+    "db:migrate": "cd backend && npx prisma migrate dev",
+    "db:generate": "cd backend && npx prisma generate",
+    "db:seed": "cd backend && npm run prisma:seed",
+    "db:studio": "cd backend && npx prisma studio",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "cd backend && npm test",
+    "test:frontend": "cd frontend && npm test",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "cd backend && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "dev": "npm run start:local",
+    "prod": "docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d"
+  },
+  "dependencies": {
+    "lucide-react": "^0.548.0",
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/shodh-a-code.git"
+  },
+  "keywords": [
+    "coding-contest",
+    "online-judge",
+    "programming",
+    "nestjs",
+    "nextjs",
+    "docker"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
